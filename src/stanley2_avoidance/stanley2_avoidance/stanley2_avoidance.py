@@ -38,6 +38,8 @@ class StanleyAvoidance(Node):
         self.declare_parameter("waypoints_path", "/home/meric/f1tenth_ws/src/waypoint_generator/src/waypoints_opt1.csv")
         self.declare_parameter("waypoints_path_2nd", "/home/meric/f1tenth_ws/src/waypoint_generator/src/waypoints_opt1.csv")
         self.declare_parameter("scan_topic", "/scan")
+ #       self.declare_parameter("odom_topic", "/ego_racecar/odom")
+ #       self.declare_parameter("odom_topic", "/drive")
         self.declare_parameter("odom_topic", "/pf/pose/odom")
         self.declare_parameter("drive_topic", "/ackermann_cmd")
         self.declare_parameter("rviz_current_waypoint_topic", "/current_waypoint")

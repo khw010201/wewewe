@@ -69,23 +69,28 @@ class EvaluationNode(Node):
                     self.actions.append([steering, velocity])
                     
         elif self.algorithm == 'ppo':
-            self.agent = PPOAgent(
-                state_dim=self.state_dim,
-                action_dim=self.action_dim,
-                hidden_dim=256,
-                lr=3e-4
-            )
+            #self.agent = PPOAgent(
+            #    state_dim=self.state_dim,
+            #    action_dim=self.action_dim,
+            #    hidden_dim=256,
+            #    lr=3e-4
+            #)
+            # 새 코드 추가
+            from stable_baselines3 import PPO
+            self.agent = PPO.load(self.model_path)
+        
         else:
             self.get_logger().error(f"Unsupported algorithm: {self.algorithm}")
             return
         
         # Load model
-        try:
-            self.agent.load(self.model_path)
-            self.get_logger().info(f"Loaded model from {self.model_path}")
-        except Exception as e:
-            self.get_logger().error(f"Failed to load model: {e}")
-            return
+        if self.algorithm == 'dqn':
+            try:
+                self.agent.load(self.model_path)
+                self.get_logger().info(f"Loaded model from {self.model_path}")
+            except Exception as e:
+                self.get_logger().error(f"Failed to load model: {e}")
+                return
         
         # Recording data
         if self.record_data:
@@ -197,7 +202,8 @@ class EvaluationNode(Node):
             
         elif self.algorithm == 'ppo':
             state_tensor = torch.FloatTensor(current_state).unsqueeze(0)
-            action, _, _ = self.agent.select_action(state_tensor, deterministic=True)
+            #action, _, _ = self.agent.select_action(state_tensor, deterministic=True)
+            action, _states = self.agent.predict(current_state, deterministic=True)
             steering, velocity = action
         
         # Execute action

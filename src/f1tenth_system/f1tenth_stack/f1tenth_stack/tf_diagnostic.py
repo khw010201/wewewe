@@ -94,10 +94,10 @@ class TFDiagnostic(Node):
                 elif abs(fov - 4.71) < 0.1:  
                     print(f"  ✓ 270도 스캔 (Hokuyo)")  
           
-        scan_sub = self.create_subscription(LaserScan, '/scan', scan_callback, 1)  
+        scan_sub = self.create_subscription(LaserScan, '/rplidar/scan', scan_callback, 1)  
           
         # 스캔 데이터 대기  
-        timeout = 3.0  
+        timeout = 10.0  
         start = time.time()  
         while not scan_received[0] and (time.time() - start) < timeout:  
             rclpy.spin_once(self, timeout_sec=0.1)  

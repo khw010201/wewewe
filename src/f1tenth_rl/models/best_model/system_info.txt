@@ -1,0 +1,7 @@
+- OS: Linux-5.15.0-139-generic-x86_64-with-glibc2.29 # 149~20.04.1-Ubuntu SMP Wed Apr 16 08:29:56 UTC 2025
+- Python: 3.8.10
+- Stable-Baselines3: 1.8.0
+- PyTorch: 2.4.1+cu121
+- GPU Enabled: True
+- Numpy: 1.24.4
+- Gym: 0.19.0

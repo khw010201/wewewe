@@ -225,5 +225,11 @@ class PPOAgent:
     def load(self, path):
         """Load model from file"""
         checkpoint = torch.load(path)
-        self.actor_critic.load_state_dict(checkpoint['actor_critic_state_dict'])
-        self.optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+        
+         # Stable Baselines3 형식 또는 직접 저장된 형식 모두 지원
+        if 'actor_critic_state_dict' in checkpoint:
+            self.actor_critic.load_state_dict(checkpoint['actor_critic_state_dict'])
+            self.optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+        else:
+            # policy.pth 파일이 직접 actor_critic의 state_dict인 경우
+            self.actor_critic.load_state_dict(checkpoint)
