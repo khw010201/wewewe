@@ -333,17 +333,23 @@ class ParticleFiler(Node):
         '''
         if not isinstance(self.laser_angles, np.ndarray):
             self.get_logger().info('...Received first LiDAR message')
-            self.laser_angles = np.linspace(msg.angle_min, msg.angle_max, len(msg.ranges))
+            
+            self.laser_angles = np.linspace(msg.angle_max, msg.angle_min, len(msg.ranges))
+            #self.laser_angles = np.linspace(msg.angle_min, msg.angle_max, len(msg.ranges)) #260330 origin
+
             self.downsampled_angles = np.copy(self.laser_angles[0::self.ANGLE_STEP]).astype(np.float32)
             self.viz_queries = np.zeros((self.downsampled_angles.shape[0],3), dtype=np.float32)
             self.viz_ranges = np.zeros(self.downsampled_angles.shape[0], dtype=np.float32)
             self.get_logger().info(str(self.downsampled_angles.shape[0]))
+            
+        #reversed_ranges = msg.ranges[::-1]
 
         # store the necessary scanner information for later processing
         #self.downsampled_ranges = np.array(msg.ranges[::self.ANGLE_STEP]) - 260322 deledted
 
         # 수정된 코드 (inf를 최대거리로 교체)
-        ranges = np.array(msg.ranges)
+        ranges = np.array(msg.ranges[::-1])
+        #ranges = np.array(msg.ranges) #260330 changed (origin)
         inf_count = np.sum(np.isinf(ranges))
         if inf_count > 0:
             self.get_logger().info(f"발견된 inf 개수: {inf_count}개 -> {self.MAX_RANGE_METERS}m 치환함!")
