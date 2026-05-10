@@ -33,39 +33,39 @@ vesc:
 # Ackermann → VESC (필수 4개 모두)
 ackermann_to_vesc:
   ros__parameters:
-    speed_to_erpm_gain: 3755.4 #4020.0 #4666.0 #4236.08
+    speed_to_erpm_gain: 4614.0
     speed_to_erpm_offset: 0.0
-    steering_angle_to_servo_gain: -1.0 #-1
-    steering_angle_to_servo_offset: 0.5845 #0.5850 #0.5855 #0.5905 #0.5850 #0.5925
+    steering_angle_to_servo_gain: -1.0
+    steering_angle_to_servo_offset: 0.5925
 
 ackermann_to_vesc_node:
   ros__parameters:
-    speed_to_erpm_gain: 3755.4 #4020.0(good) #4666.0 #4666.0 #4074.0 #4116.0 #4614.0 #4236.08
+    speed_to_erpm_gain: 4614.0
     speed_to_erpm_offset: 0.0
-    steering_angle_to_servo_gain: -1.0 #-1
-    steering_angle_to_servo_offset: 0.5845 #0.5850 #0.5855 #0.5905 #0.5850 #0.5925
+    steering_angle_to_servo_gain: -1.0
+    steering_angle_to_servo_offset: 0.5925
 
 # VESC → Odom (정확한 키들로 모두 명시)
 vesc_to_odom:
   ros__parameters:
     odom_frame: odom
     base_frame: base_link
-    publish_tf: true #true->false(change in 25-11-12)
-    use_servo_cmd_to_calc_angular_velocity: true 
-    speed_to_erpm_gain: 3755.4 #4020.0 #4666.0 #4415.0 #4074.0 #4116.0 #4614.0 #4236.08
+    publish_tf: true
+    use_servo_cmd_to_calc_angular_velocity: true
+    speed_to_erpm_gain: 4614.0
     speed_to_erpm_offset: 0.0
-    steering_angle_to_servo_gain: -1.0 #-1
-    steering_angle_to_servo_offset: 0.5845 #0.5850 #0.5855 #0.5905 #0.5850 #0.5925
-    wheelbase: 0.33
+    steering_angle_to_servo_gain: -1.0
+    steering_angle_to_servo_offset: 0.5925
+    wheelbase: 0.25
 
 vesc_to_odom_node:
   ros__parameters:
     odom_frame: odom
     base_frame: base_link
-    publish_tf: true #true->false(change in 25-11-12)
+    publish_tf: true
     use_servo_cmd_to_calc_angular_velocity: true
-    speed_to_erpm_gain: 3755.4 #4020.0 #4666.0 #4666.0 #4415.0 #4074.0 #4116.0 #4614.0 #4236.08
+    speed_to_erpm_gain: 4614.0
     speed_to_erpm_offset: 0.0
-    steering_angle_to_servo_gain: -1.0 #-1
-    steering_angle_to_servo_offset: 0.5845 #0.5850 #0.5855 #0.5905 #0.5850 #0.5925
-    wheelbase: 0.33
+    steering_angle_to_servo_gain: -1.0
+    steering_angle_to_servo_offset: 0.5925
+    wheelbase: 0.25

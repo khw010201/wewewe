@@ -541,7 +541,7 @@ namespace ranges {
 
 			for (i = 0; i < particles; ++i)
 			{
-				weight = 1.0;
+				weight = 0.0; 
 				for (j = 0; j < rays_per_particle; ++j)
 				{
 					r = obs[j] * inv_world_scale;

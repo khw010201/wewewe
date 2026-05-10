@@ -97,7 +97,7 @@ def generate_launch_description():
         package='vesc_ackermann',
         executable='ackermann_to_vesc_node',
         name='ackermann_to_vesc_node',
-        parameters=[LaunchConfiguration('vesc_config')]
+        parameters=[LaunchConfiguration('vesc_config')]    
     )
     vesc_to_odom_node = Node(
         package='vesc_ackermann',
@@ -117,29 +117,12 @@ def generate_launch_description():
         name='throttle_interpolator',
         parameters=[LaunchConfiguration('vesc_config')]
     )
-#    urg_node = Node(
-#        package='urg_node',
-#        executable='urg_node_driver',
-#       name='urg_node',
-#        parameters=[LaunchConfiguration('sensors_config')]
-#    )
-    # 변경 (RPLIDAR S3)  
-    rplidar_node = Node(  
-        package='rplidar_ros',  
-        executable='rplidar_composition',  
-        name='rplidar_node',  
-        parameters=[{  
-            'serial_port': '/dev/ttyUSB0',  # 포트 확인 필요  
-            'frame_id': 'laser',  
-            'angle_compensate': True,  
-            'scan_mode': 'Standard'  # S3는 여러 스캔 모드 지원  
-        }],  
-        output='screen'  
+    urg_node = Node(
+        package='urg_node',
+        executable='urg_node_driver',
+        name='urg_node',
+        parameters=[LaunchConfiguration('sensors_config')]
     )
-
-
-
-
     ackermann_mux_node = Node(
         package='ackermann_mux',
         executable='ackermann_mux',
@@ -151,9 +134,7 @@ def generate_launch_description():
         package='tf2_ros',
         executable='static_transform_publisher',        
         name='static_baselink_to_laser',
-        arguments=['0.2680', '0.0', '0.130', '0.0', '0.0', '0.0977', 'base_link', 'laser']
-        #-1.4280(-82do) #-1.4835(-85do) #-1.5708(-90do) #-1.6581(95do)#-1.7453(100do) #1.8326(105do) #1.9199(110do) #2.0071(116do)
-        #-2.4435(-140do) #-2.2689(-130) #-2.1817(125do) #-2.0944(129do) #-1.9199(mapping)
+        arguments=['0.27', '0.0', '0.11', '0.0', '0.0', '0.0', 'base_link', 'laser']
     )
     
     static_imu_tf_node = Node(
@@ -178,8 +159,7 @@ def generate_launch_description():
     ld.add_action(vesc_to_odom_node)
     ld.add_action(vesc_driver_node)
     # ld.add_action(throttle_interpolator_node)
-#    ld.add_action(urg_node)
-    ld.add_action(rplidar_node)
+    ld.add_action(urg_node)
     ld.add_action(ackermann_mux_node)
     ld.add_action(static_tf_node)
     ld.add_action(static_imu_tf_node)

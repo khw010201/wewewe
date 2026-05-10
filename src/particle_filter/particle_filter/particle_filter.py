@@ -244,7 +244,7 @@ class ParticleFiler(Node):
         # header
         t.header.stamp = stamp
         t.header.frame_id = '/map'
-        t.child_frame_id = '/odom'
+        t.child_frame_id = '/laser'
         # translation
         t.transform.translation.x = pose[0]
         t.transform.translation.y = pose[1]
@@ -318,7 +318,7 @@ class ParticleFiler(Node):
         # publish the given angels and ranges as a laser scan message
         ls = LaserScan()
         ls.header.stamp = self.last_stamp
-        ls.header.frame_id = '/odom'
+        ls.header.frame_id = '/laser'
         ls.angle_min = np.min(angles)
         ls.angle_max = np.max(angles)
         ls.angle_increment = np.abs(angles[0] - angles[1])
@@ -333,31 +333,16 @@ class ParticleFiler(Node):
         '''
         if not isinstance(self.laser_angles, np.ndarray):
             self.get_logger().info('...Received first LiDAR message')
-            
-            self.laser_angles = np.linspace(msg.angle_max, msg.angle_min, len(msg.ranges))
-            #self.laser_angles = np.linspace(msg.angle_min, msg.angle_max, len(msg.ranges)) #260330 origin
-
+            self.laser_angles = np.linspace(msg.angle_min, msg.angle_max, len(msg.ranges))
             self.downsampled_angles = np.copy(self.laser_angles[0::self.ANGLE_STEP]).astype(np.float32)
             self.viz_queries = np.zeros((self.downsampled_angles.shape[0],3), dtype=np.float32)
             self.viz_ranges = np.zeros(self.downsampled_angles.shape[0], dtype=np.float32)
             self.get_logger().info(str(self.downsampled_angles.shape[0]))
-            
-        #reversed_ranges = msg.ranges[::-1]
 
         # store the necessary scanner information for later processing
-        #self.downsampled_ranges = np.array(msg.ranges[::self.ANGLE_STEP]) - 260322 deledted
-
-        # 수정된 코드 (inf를 최대거리로 교체)
-        ranges = np.array(msg.ranges[::-1])
-        #ranges = np.array(msg.ranges) #260330 changed (origin)
-        inf_count = np.sum(np.isinf(ranges))
-        if inf_count > 0:
-            self.get_logger().info(f"발견된 inf 개수: {inf_count}개 -> {self.MAX_RANGE_METERS}m 치환함!")
-        ranges[np.isinf(ranges)] = self.MAX_RANGE_METERS
-        self.downsampled_ranges = ranges[::self.ANGLE_STEP]
-
+        self.downsampled_ranges = np.array(msg.ranges[::self.ANGLE_STEP])
         self.lidar_initialized = True
-        self.update()
+        # self.update()
 
     def odomCB(self, msg):
         '''
@@ -388,7 +373,7 @@ class ParticleFiler(Node):
             self.last_pose = pose
 
         # this topic is slower than lidar, so update every time we receive a message
-        #self.update()
+        self.update()
 
     def clicked_pose(self, msg):
         '''
@@ -616,12 +601,6 @@ class ParticleFiler(Node):
         else:
             self.get_logger().info('PLEASE SET rangelib_variant PARAM to 0-4')
 
-        if self.iters % 10 == 0:  
-            max_weight = np.max(self.weights)  
-            min_weight = np.min(self.weights)  
-            mean_weight = np.mean(self.weights)  
-            self.get_logger().info(f'Weight stats - max: {max_weight:.6e}, min: {min_weight:.6e}, mean: {mean_weight:.6e}')
-
     def MCL(self, a, o):
         '''
         Performs one step of Monte Carlo Localization.
@@ -650,18 +629,16 @@ class ParticleFiler(Node):
         if self.SHOW_FINE_TIMING:
             t_sensor = time.time()
 
-        # normalize importance weights    
-        weight_sum = np.sum(self.weights)    
-        if weight_sum > 0 and not np.isnan(weight_sum):    
-            self.weights /= weight_sum    
-        else:    
-            self.get_logger().warn('All particle weights are zero or NaN, reinitializing uniformly')    
-            self.weights = np.ones(self.MAX_PARTICLES) / float(self.MAX_PARTICLES)    
-    
-        if self.SHOW_FINE_TIMING:    
-            t_norm = time.time()    
+        # normalize importance weights
+        self.weights /= np.sum(self.weights)
+        if self.SHOW_FINE_TIMING:
+            t_norm = time.time()
             t_total = (t_norm - t)/100.0
-        
+
+        if self.SHOW_FINE_TIMING and self.iters % 10 == 0:
+            self.get_logger().info(str(['MCL: propose: ', np.round((t_propose-t)/t_total, 2), 'motion:', np.round((t_motion-t_propose)/t_total, 2), \
+                  'sensor:', np.round((t_sensor-t_motion)/t_total, 2), 'norm:', np.round((t_norm-t_sensor)/t_total, 2)]))
+
         # save the particles
         self.particles = proposal_distribution
     
@@ -687,8 +664,6 @@ class ParticleFiler(Node):
                 observation = np.copy(self.downsampled_ranges).astype(np.float32)
                 action = np.copy(self.odometry_data)
                 self.odometry_data = np.zeros(3)
-
-    
 
                 # run the MCL update algorithm
                 self.MCL(action, observation)
